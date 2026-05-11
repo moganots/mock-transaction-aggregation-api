@@ -1,0 +1,55 @@
+version: '3.8'
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: transaction-aggregation-api
+    ports:
+      - "3000:3000"
+    environment:
+      # Application
+      - NODE_ENV=${NODE_ENV:-production}
+      # API Configuration
+      - API_PROTOCOL=${API_PROTOCOL:-http}
+      - API_HOST=${API_HOST:-localhost}
+      - API_PORT=${API_PORT:-3000}
+      - API_BASE_URL=${API_BASE_URL:-api}
+      - API_VERSION=${API_VERSION:-v1}
+      - API_RELATIVE_URL=${API_RELATIVE_URL:-}
+      # JWT Configuration
+      - JWT_SECRET=${JWT_SECRET:-production-secret-change-me}
+      - JWT_EXPIRES_IN=${JWT_EXPIRES_IN:-24h}
+      - JWT_REFRESH_EXPIRES_IN=${JWT_REFRESH_EXPIRES_IN:-7d}
+      # CORS Configuration
+      - CORS_ORIGIN=${CORS_ORIGIN:-*}
+      # Rate Limiting Configuration
+      - RATE_LIMIT_WINDOW=${RATE_LIMIT_WINDOW:-900000}
+      - RATE_LIMIT_MAX=${RATE_LIMIT_MAX:-100}
+      # File Upload Configuration
+      - MAX_FILE_SIZE=${MAX_FILE_SIZE:-5242880}
+      # Logging Configuration
+      - LOG_LEVEL=${LOG_LEVEL:-info}
+      - LOG_FILE=${LOG_FILE:-logs/app.log}
+    volumes:
+      - ./logs:/app/logs
+    restart: unless-stopped
+    networks:
+      - app-network
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 512M
+        reservations:
+          cpus: '0.25'
+          memory: 256M
+
+networks:
+  app-network:
+    driver: bridge
+
+volumes:
+  logs:
+    driver: local
